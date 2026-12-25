@@ -10,7 +10,7 @@ Local co-op / race AR scavenger hunt for 2-4 Android phones. Kotlin, Jetpack Com
 | `app/` (UI, Nearby, GPS, compass, AR) | **Never compiled or run.** The authoring workspace had no Android SDK or Maven access |
 | Gradle setup and CI workflow | **Never run** |
 
-Expect to fix some build errors on the first compile. The pinned versions (AGP 9.4.1, Gradle 9.6.0, Kotlin 2.4.20, SceneView 4.82.1, compileSdk 37) were taken from web pages, not resolved by a build.
+Expect to fix some build errors on the first compile. The pinned versions (AGP 9.4.1, Gradle 9.6.0, Kotlin 2.4.20, SceneView 4.82.1, compileSdk 37.1) were taken from web pages, not resolved by a build.
 
 ## Build
 
