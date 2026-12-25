@@ -1,0 +1,43 @@
+name: Android build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test and build
+        id: build
+        shell: bash
+        run: ./gradlew :core:test :app:assembleDebug --stacktrace 2>&1 | tee build.log
+      - name: Publish APK as a release
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk ar-puzzle-hunt.apk
+          gh release create "build-${{ github.run_number }}" ar-puzzle-hunt.apk \
+            --target "${{ github.sha }}" --title "Build ${{ github.run_number }}" \
+            --notes "Debug APK for testing. It has not been tested on a phone by this build."
+      - name: Save build log to the build-logs branch
+        if: always()
+        run: |
+          mkdir /tmp/logs
+          tail -c 200000 build.log > /tmp/logs/build.log || true
+          echo "run ${{ github.run_number }} commit ${{ github.sha }} result ${{ steps.build.outcome }}" > /tmp/logs/status.txt
+          cd /tmp/logs
+          git init -q -b build-logs
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add .
+          git commit -qm "Log for run ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" build-logs
