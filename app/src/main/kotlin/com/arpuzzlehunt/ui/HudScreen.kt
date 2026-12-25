@@ -1,6 +1,5 @@
 package com.arpuzzlehunt.ui
 
-import android.os.SystemClock
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -15,7 +14,6 @@ import com.arpuzzlehunt.GameViewModel
 import com.arpuzzlehunt.Screen
 import com.arpuzzlehunt.core.*
 import kotlin.math.roundToInt
-import kotlinx.coroutines.delay
 
 @Composable
 fun HudScreen(model: GameViewModel) = Page {
@@ -23,17 +21,6 @@ fun HudScreen(model: GameViewModel) = Page {
     val fix = model.fix
     val target = fix?.let { game.nearest(it.location, model.pendingClaims) }
     val level = game.config?.difficulty ?: Difficulty.EASY
-    val now by produceState(SystemClock.elapsedRealtime()) {
-        while (true) {
-            delay(250)
-            value = SystemClock.elapsedRealtime()
-        }
-    }
-    val arrowShown = when (level) {
-        Difficulty.EASY -> true
-        Difficulty.MEDIUM -> now % 15_000 < 5_000
-        Difficulty.HARD -> now < model.radarUntil
-    }
 
     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF5D4200))) {
         Text("Look up while walking. Do not stare at the phone.", Modifier.padding(12.dp))
@@ -61,21 +48,19 @@ fun HudScreen(model: GameViewModel) = Page {
                 mark = distance
             }
         }
-        if (!arrowShown) {
+        if (level != Difficulty.EASY) {
             Box(Modifier.size(200.dp), contentAlignment = Alignment.Center) {
                 Text("?", style = MaterialTheme.typography.displayLarge, color = heatColor(heat))
             }
+            Text("Guess the direction", style = MaterialTheme.typography.titleLarge)
         } else if (heading != null) {
             Arrow((Geo.bearingDegrees(fix.location, target.location) - heading).toFloat(), heatColor(heat))
         }
         if (level != Difficulty.HARD) Text("${distance.roundToInt()} m", style = MaterialTheme.typography.displayLarge)
         Text(heat.name, color = heatColor(heat), style = MaterialTheme.typography.headlineSmall)
-        if (level == Difficulty.HARD) {
-            Text(trend, style = MaterialTheme.typography.titleLarge)
-            OutlinedButton({ model.useRadar() }, enabled = model.radarLeft > 0) { Text("Radar (${model.radarLeft} left)") }
-        }
+        if (level != Difficulty.EASY) Text(trend, style = MaterialTheme.typography.titleLarge)
         Text("GPS accuracy ±${fix.accuracyM.toInt()} m")
-        if (model.compassNeedsCalibration) Text("Compass is unsure: wave the phone in a figure 8.")
+        if (level == Difficulty.EASY && model.compassNeedsCalibration) Text("Compass is unsure: wave the phone in a figure 8.")
         BigButton(
             if (distance <= Rules.AR_RANGE_M) "Open AR camera" else "AR unlocks within ${Rules.AR_RANGE_M.toInt()} m",
             enabled = distance <= Rules.AR_RANGE_M,

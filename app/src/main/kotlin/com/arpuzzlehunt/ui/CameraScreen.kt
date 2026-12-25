@@ -123,6 +123,7 @@ fun CameraScreen(model: GameViewModel) {
                 !canCollect -> "${distance.roundToInt()} m: a few more steps"
                 turn == null -> "Waiting for the compass"
                 aimed -> "Got it in your sights"
+                level != Difficulty.EASY -> "Look around for the piece"
                 turn > 0 -> "Turn right →"
                 else -> "← Turn left"
             }

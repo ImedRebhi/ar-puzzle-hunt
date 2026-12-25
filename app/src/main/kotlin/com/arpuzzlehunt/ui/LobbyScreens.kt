@@ -78,8 +78,8 @@ fun SetupScreen(model: GameViewModel) = Page {
     Text(
         when (level) {
             Difficulty.EASY -> "Arrow and distance always shown. Tap to collect."
-            Difficulty.MEDIUM -> "Arrow shows 5 seconds out of every 15. Hold your aim for 3 seconds to collect."
-            Difficulty.HARD -> "No arrow or distance, only hot and cold, plus 3 radar uses. " +
+            Difficulty.MEDIUM -> "No arrow: guess the direction from the distance. Hold your aim for 3 seconds to collect."
+            Difficulty.HARD -> "No arrow or distance, only hot and cold. " +
                 "Pieces must be found in order, and each one has a colour lock."
         },
     )

@@ -16,7 +16,7 @@ Expect to fix some build errors on the first compile. The pinned versions (AGP 9
 
 | | Easy | Medium | Hard |
 |---|---|---|---|
-| Arrow | always | 5 s of every 15 s | 3 radar uses of 5 s |
+| Arrow and turn hints | yes | none | none |
 | Distance | shown | shown | hot/cold and closer/farther only |
 | Order | any | any | by piece number |
 | Collect | tap | hold aim 3 s | colour lock of 5 |

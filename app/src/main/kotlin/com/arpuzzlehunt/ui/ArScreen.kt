@@ -187,6 +187,7 @@ private fun ArCoreScreen(model: GameViewModel, onUseSimpleCamera: () -> Unit) {
                 !canCollect -> "${distance.roundToInt()} m: a few more steps"
                 view == null -> "Starting AR: move the phone slowly"
                 aimed -> "Got it in your sights"
+                level != Difficulty.EASY -> "Look around for the piece"
                 view!!.turn > 15 -> "Turn right →"
                 view!!.turn < -15 -> "← Turn left"
                 else -> "Aim up or down"
