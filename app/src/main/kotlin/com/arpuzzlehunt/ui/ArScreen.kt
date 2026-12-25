@@ -8,10 +8,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.arpuzzlehunt.GameViewModel
 import com.arpuzzlehunt.Screen
 import com.arpuzzlehunt.core.*
+import com.google.ar.core.ArCoreApk
 import com.google.ar.core.Config
 import com.google.ar.core.Frame
 import com.google.ar.core.TrackingState
@@ -72,8 +74,30 @@ private class Anchoring {
     }
 }
 
+/** Uses ARCore where the phone supports it, and a plain camera with a compass overlay where it does not. */
 @Composable
 fun ArScreen(model: GameViewModel) {
+    val context = LocalContext.current
+    var simple by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(Unit) {
+        val arCore = ArCoreApk.getInstance()
+        var availability = arCore.checkAvailability(context)
+        var tries = 0
+        while (availability.isTransient && tries++ < 25) {
+            delay(200)
+            availability = arCore.checkAvailability(context)
+        }
+        if (simple == null) simple = availability == ArCoreApk.Availability.UNSUPPORTED_DEVICE_NOT_CAPABLE
+    }
+    when (simple) {
+        null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        true -> CameraScreen(model)
+        false -> ArCoreScreen(model, onUseSimpleCamera = { simple = true })
+    }
+}
+
+@Composable
+private fun ArCoreScreen(model: GameViewModel, onUseSimpleCamera: () -> Unit) {
     val game = model.game
     val fix = model.fix
     val target = fix?.let { f ->
@@ -156,8 +180,8 @@ fun ArScreen(model: GameViewModel) {
                 problem != null -> problem!!
                 target == null || distance == null -> "No piece nearby"
                 !inArRange -> "${distance.roundToInt()} m: walk closer"
-                view == null -> "Starting AR: move the phone slowly"
                 !canCollect -> "${distance.roundToInt()} m: a few more steps"
+                view == null -> "Starting AR: move the phone slowly"
                 aimed -> "Got it in your sights"
                 view!!.turn > 15 -> "Turn right →"
                 view!!.turn < -15 -> "← Turn left"
@@ -174,9 +198,9 @@ fun ArScreen(model: GameViewModel) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (inArRange && canCollect && aimed) BigButton("Collect") { collectNow() }
-            // For phones without ARCore, or when tracking never settles.
-            if (canCollect && target != null && view == null && (offerFallback || problem != null)) {
-                BigButton("Collect without AR") { model.collect(target.id) }
+            // For when AR is declined, fails, or tracking never settles.
+            if (view == null && (offerFallback || problem != null)) {
+                BigButton("Use simple camera") { onUseSimpleCamera() }
             }
             FilledTonalButton({ model.screen = Screen.HUD }, Modifier.fillMaxWidth()) { Text("Back to compass") }
         }

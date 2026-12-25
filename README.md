@@ -20,7 +20,7 @@ Needs JDK 21 and an Android Studio recent enough for AGP 9.4.
 - Command line: `./gradlew :core:test :app:assembleDebug`, then `adb install app/build/outputs/apk/debug/app-debug.apk`
 - Without a local setup: push to GitHub; the `Android build` workflow publishes the APK under Releases and saves its log on the `build-logs` branch.
 
-Install the same build on both phones. Phones need Google Play services; AR needs an ARCore-supported phone (others get a "Collect without AR" button).
+Install the same build on both phones. Phones need Google Play services; Phones without ARCore get a plain camera view: the piece is drawn over the video using the compass (left/right only, it does not track how you tilt or move).
 
 ## Architecture
 
@@ -47,7 +47,7 @@ app/src/main/
     MainActivity.kt  GameViewModel.kt
     net/NearbyTransport.kt
     sensors/LocationSource.kt  CompassSource.kt
-    ui/App.kt  LobbyScreens.kt  HudScreen.kt  ArScreen.kt  Puzzle.kt
+    ui/App.kt  LobbyScreens.kt  HudScreen.kt  ArScreen.kt  CameraScreen.kt  Puzzle.kt
 .github/workflows/android.yml
 ```
 

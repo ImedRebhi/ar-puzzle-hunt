@@ -40,4 +40,9 @@ dependencies {
     implementation("com.google.android.gms:play-services-nearby:19.5.1")
     implementation("com.google.android.gms:play-services-location:21.4.0")
     implementation("io.github.sceneview:arsceneview:4.82.1")
+
+    // Plain camera preview for phones without ARCore.
+    implementation("androidx.camera:camera-camera2:1.5.1")
+    implementation("androidx.camera:camera-lifecycle:1.5.1")
+    implementation("androidx.camera:camera-view:1.5.1")
 }

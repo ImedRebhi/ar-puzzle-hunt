@@ -33,7 +33,7 @@ import kotlinx.coroutines.delay
 fun pieceColor(index: Int): Color = Color.hsv((index * 137f) % 360f, 0.65f, 0.95f)
 
 /** A square cell at ([left], [top]) with a knob wherever there is a neighbour to the right or below. */
-private fun jigsaw(left: Float, top: Float, s: Float, knobRight: Boolean, knobBottom: Boolean, holeLeft: Boolean, holeTop: Boolean): Path {
+internal fun jigsaw(left: Float, top: Float, s: Float, knobRight: Boolean, knobBottom: Boolean, holeLeft: Boolean, holeTop: Boolean): Path {
     fun circle(cx: Float, cy: Float) = Path().apply { addOval(Rect(Offset(cx, cy), s * 0.16f)) }
     var path = Path().apply { addRect(Rect(left, top, left + s, top + s)) }
     fun combine(other: Path, operation: PathOperation) {
