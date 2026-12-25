@@ -27,7 +27,7 @@ sealed interface Message {
 
 /** Compact binary codec. Type names: JOIN, READY, HUNT_CONFIG, PLAYER_POSE, PIECE_COLLECTED, SCORE_UPDATE, HUNT_END. */
 object Protocol {
-    const val VERSION = 1
+    const val VERSION = 2
     private const val JOIN = 1
     private const val READY = 2
     private const val HUNT_CONFIG = 3
@@ -51,7 +51,7 @@ object Protocol {
                     o.writeByte(HUNT_CONFIG); o.writeLong(c.seed)
                     o.writeDouble(c.origin.lat); o.writeDouble(c.origin.lng)
                     o.writeInt(c.radiusM); o.writeInt(c.pieceCount); o.writeByte(c.mode.ordinal)
-                    o.writeInt(c.timeLimitSec); o.writeLong(message.remainingMs)
+                    o.writeInt(c.timeLimitSec); o.writeByte(c.difficulty.ordinal); o.writeLong(message.remainingMs)
                 }
                 is Message.Pose -> {
                     o.writeByte(PLAYER_POSE); o.writeUTF(message.playerId)
@@ -90,7 +90,7 @@ object Protocol {
             HUNT_CONFIG -> {
                 val config = HuntConfig(
                     i.readLong(), LatLng(i.readDouble(), i.readDouble()), i.readInt(), i.readInt(),
-                    Mode.entries[i.readUnsignedByte()], i.readInt(),
+                    Mode.entries[i.readUnsignedByte()], i.readInt(), Difficulty.entries[i.readUnsignedByte()],
                 )
                 require(config.radiusM in 20..1000 && config.pieceCount in 1..MAX_ITEMS)
                 Message.Config(config, i.readLong())

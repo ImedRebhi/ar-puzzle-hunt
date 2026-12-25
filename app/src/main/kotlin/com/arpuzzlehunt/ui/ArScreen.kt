@@ -101,7 +101,7 @@ private fun ArCoreScreen(model: GameViewModel, onUseSimpleCamera: () -> Unit) {
     val game = model.game
     val fix = model.fix
     val target = fix?.let { f ->
-        game.uncollected.filter { it.id !in model.pendingClaims }
+        game.targets(model.pendingClaims)
             .minByOrNull { Geo.distanceMeters(f.location, it.location) }
     }
     val distance = if (fix != null && target != null) Geo.distanceMeters(fix.location, target.location) else null
@@ -123,7 +123,11 @@ private fun ArCoreScreen(model: GameViewModel, onUseSimpleCamera: () -> Unit) {
 
     val canCollect = fix != null && distance != null && distance <= Rules.collectRadius(fix.accuracyM)
     val aimed = view?.let { it.aimError <= Rules.AIM_TOLERANCE_DEG } == true
-    val collectNow = { if (target != null && inArRange && canCollect && aimed) model.collect(target.id) }
+    val level = game.config?.difficulty ?: Difficulty.EASY
+    // Tapping the screen only collects on Easy; the other levels have a challenge.
+    val collectNow = {
+        if (level == Difficulty.EASY && target != null && inArRange && canCollect && aimed) model.collect(target.id)
+    }
     // The AR callbacks can outlive a recomposition, so they read the latest values through these.
     val latestCollect by rememberUpdatedState(collectNow)
     val latestTarget by rememberUpdatedState(target)
@@ -197,7 +201,9 @@ private fun ArCoreScreen(model: GameViewModel, onUseSimpleCamera: () -> Unit) {
             Modifier.fillMaxWidth().align(Alignment.BottomCenter).safeDrawingPadding().padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (inArRange && canCollect && aimed) BigButton("Collect") { collectNow() }
+            if (target != null) key(target.id) {
+                CollectControl(level, inArRange && canCollect && aimed) { model.collect(target.id) }
+            }
             // For when AR is declined, fails, or tracking never settles.
             if (view == null && (offerFallback || problem != null)) {
                 BigButton("Use simple camera") { onUseSimpleCamera() }

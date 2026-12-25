@@ -9,8 +9,8 @@ import kotlin.random.Random
 
 private val ORIGIN = LatLng(34.95, 8.58)
 
-private fun config(seed: Long = 1, radius: Int = 100, count: Int = 5, mode: Mode = Mode.COOP, limit: Int = 0) =
-    HuntConfig(seed, ORIGIN, radius, count, mode, limit)
+private fun config(seed: Long = 1, radius: Int = 100, count: Int = 5, mode: Mode = Mode.COOP, limit: Int = 0, level: Difficulty = Difficulty.EASY) =
+    HuntConfig(seed, ORIGIN, radius, count, mode, limit, level)
 
 /** Wires a host and one guest together through the real codec. */
 private class Table {
@@ -53,7 +53,7 @@ class CoreTest {
     }
 
     @Test fun placementRespectsLimitsForEverySetting() {
-        for (radius in listOf(50, 100, 200)) for (count in 5..10) for (seed in 0L until 500) {
+        for (radius in listOf(50, 100, 200, 400)) for (count in 5..15) for (seed in 0L until 500) {
             val pieces = PieceGenerator.generate(config(seed, radius, count))
             assertEquals(count, pieces.size)
             assertEquals((0 until count).toList(), pieces.map { it.index })
@@ -180,6 +180,22 @@ class CoreTest {
         assertEquals(Phase.LOBBY, t.guest.state.phase)
         assertTrue(t.guest.state.collected.isEmpty())
         assertFalse(t.host.canStart)
+    }
+
+    @Test fun hardModeOnlyAcceptsTheNextPiece() {
+        val t = Table()
+        t.startHunt(config(level = Difficulty.HARD))
+        assertEquals(Difficulty.HARD, t.guest.state.config!!.difficulty)
+        assertNull(t.guest.claim(2))
+        t.deliver(t.host.collectByHost(3))
+        assertTrue(t.host.state.collected.isEmpty())
+        t.linked = false
+        t.guest.claim(0)!!
+        t.guest.claim(1)!! // allowed: piece 0 is already pending
+        t.linked = true
+        t.guest.pendingClaims().forEach { t.send(it) }
+        assertEquals(setOf(0, 1), t.host.state.collected.keys)
+        assertEquals(listOf(2), t.guest.state.targets().map { it.id })
     }
 
     @Test fun staleClaimFromPreviousHuntIsRejected() {

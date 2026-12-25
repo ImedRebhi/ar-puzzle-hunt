@@ -11,7 +11,7 @@ class ClientSession(private val playerId: String) {
 
     fun claim(pieceId: Int): Message.PieceCollected? {
         val config = state.config ?: return null
-        if (state.phase != Phase.HUNT || pieceId in state.collected || state.pieces.none { it.id == pieceId }) return null
+        if (state.phase != Phase.HUNT || state.targets(pending).none { it.id == pieceId }) return null
         pending = pending + pieceId
         return Message.PieceCollected(config.seed, pieceId, playerId)
     }
@@ -19,7 +19,7 @@ class ClientSession(private val playerId: String) {
     /** Claims to send again after rejoining. */
     fun pendingClaims(): List<Message.PieceCollected> {
         val seed = state.config?.seed ?: return emptyList()
-        return pending.map { Message.PieceCollected(seed, it, playerId) }
+        return pending.sorted().map { Message.PieceCollected(seed, it, playerId) }
     }
 
     fun onMessage(message: Message) {

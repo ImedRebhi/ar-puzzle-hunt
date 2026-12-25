@@ -2,6 +2,9 @@ package com.arpuzzlehunt.core
 
 enum class Mode { COOP, RACE }
 
+/** HARD also makes pieces collectable only in number order. */
+enum class Difficulty { EASY, MEDIUM, HARD }
+
 enum class Phase { LOBBY, HUNT, ENDED }
 
 data class HuntConfig(
@@ -11,6 +14,7 @@ data class HuntConfig(
     val pieceCount: Int,
     val mode: Mode,
     val timeLimitSec: Int,
+    val difficulty: Difficulty = Difficulty.EASY,
 )
 
 /** [index] is the slot on the puzzle board. */
@@ -38,5 +42,11 @@ data class GameState(
     val uncollected: List<Piece> get() = pieces.filter { it.id !in collected }
     fun score(playerId: String): Int = collected.values.count { it == playerId }
     fun player(playerId: String?): Player? = players.firstOrNull { it.id == playerId }
-    fun nearest(from: LatLng): Piece? = uncollected.minByOrNull { Geo.distanceMeters(from, it.location) }
+    /** The pieces that can be collected now. [pending] are claims still waiting for the host. */
+    fun targets(pending: Set<Int> = emptySet()): List<Piece> {
+        val open = uncollected.filter { it.id !in pending }
+        return if (config?.difficulty == Difficulty.HARD) open.take(1) else open
+    }
+    fun nearest(from: LatLng, pending: Set<Int> = emptySet()): Piece? =
+        targets(pending).minByOrNull { Geo.distanceMeters(from, it.location) }
 }

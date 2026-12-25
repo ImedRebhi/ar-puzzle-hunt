@@ -12,6 +12,15 @@ Local co-op / race AR scavenger hunt for 2-4 Android phones. Kotlin, Jetpack Com
 
 Expect to fix some build errors on the first compile. The pinned versions (AGP 9.4.1, Gradle 9.6.0, Kotlin 2.4.20, SceneView 4.82.1, compileSdk 37.1) were taken from web pages, not resolved by a build.
 
+## Difficulty
+
+| | Easy | Medium | Hard |
+|---|---|---|---|
+| Arrow | always | 5 s of every 15 s | 3 radar uses of 5 s |
+| Distance | shown | shown | hot/cold and closer/farther only |
+| Order | any | any | by piece number |
+| Collect | tap | hold aim 3 s | colour lock of 5 |
+
 ## Build
 
 Needs JDK 21 and an Android Studio recent enough for AGP 9.4.

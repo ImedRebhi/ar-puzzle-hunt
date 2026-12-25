@@ -57,6 +57,18 @@ class GameViewModel(app: Application) : AndroidViewModel(app), NearbyTransport.L
     /** Set briefly after a confirmed collection, to drive sound and animation. */
     var celebration by mutableStateOf<Int?>(null)
 
+    /** Hard mode: how many times the arrow can still be revealed, and until when it is showing. */
+    var radarLeft by mutableStateOf(3)
+        private set
+    var radarUntil by mutableStateOf(0L)
+        private set
+
+    fun useRadar() {
+        if (radarLeft <= 0 || SystemClock.elapsedRealtime() < radarUntil) return
+        radarLeft--
+        radarUntil = SystemClock.elapsedRealtime() + 5000
+    }
+
     private val transport = NearbyTransport(app, this)
     private var host: HostSession? = null
     private var client: ClientSession? = null
@@ -140,12 +152,12 @@ class GameViewModel(app: Application) : AndroidViewModel(app), NearbyTransport.L
 
     val canStart: Boolean get() = host?.canStart == true
 
-    fun startHunt(radiusM: Int, pieceCount: Int, mode: Mode, minutes: Int) {
+    fun startHunt(radiusM: Int, pieceCount: Int, mode: Mode, minutes: Int, difficulty: Difficulty) {
         val origin = fix?.location ?: return
         val session = host ?: return
         val config = HuntConfig(
             Random.nextLong(), origin, radiusM, pieceCount, mode,
-            if (mode == Mode.RACE) minutes * 60 else 0,
+            if (mode == Mode.RACE) minutes * 60 else 0, difficulty,
         )
         dispatch(session.start(config))
     }
@@ -195,6 +207,10 @@ class GameViewModel(app: Application) : AndroidViewModel(app), NearbyTransport.L
         val new = host?.state ?: client?.state ?: return
         val old = game
         game = new
+        if (new.config?.seed != old.config?.seed) {
+            radarLeft = 3
+            radarUntil = 0
+        }
         pendingClaims = client?.pending ?: emptySet()
         deadline = if (new.phase == Phase.HUNT && new.remainingMs >= 0) SystemClock.elapsedRealtime() + new.remainingMs else -1
         val gained = new.collected.filter { it.key !in old.collected && it.value == playerId }.keys

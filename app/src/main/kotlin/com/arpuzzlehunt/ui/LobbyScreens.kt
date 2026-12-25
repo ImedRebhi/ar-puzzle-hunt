@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import com.arpuzzlehunt.GameViewModel
 import com.arpuzzlehunt.Role
 import com.arpuzzlehunt.Screen
+import com.arpuzzlehunt.core.Difficulty
 import com.arpuzzlehunt.core.Mode
 
 @Composable
@@ -64,13 +65,24 @@ fun SetupScreen(model: GameViewModel) = Page {
     var count by remember { mutableIntStateOf(5) }
     var mode by remember { mutableStateOf(Mode.COOP) }
     var minutes by remember { mutableIntStateOf(10) }
+    var level by remember { mutableStateOf(Difficulty.MEDIUM) }
     val fix = model.fix
 
     Title("Set up hunt")
     Text("Radius")
-    Choices(listOf(50, 100, 200), radius, { "$it m" }) { radius = it }
+    Choices(listOf(50, 100, 200, 400), radius, { "$it m" }) { radius = it }
     Text("Pieces: $count")
-    Slider(count.toFloat(), { count = it.toInt() }, valueRange = 5f..10f, steps = 4)
+    Slider(count.toFloat(), { count = it.toInt() }, valueRange = 5f..15f, steps = 9)
+    Text("Difficulty")
+    Choices(Difficulty.entries, level, { it.name.lowercase().replaceFirstChar(Char::uppercase) }) { level = it }
+    Text(
+        when (level) {
+            Difficulty.EASY -> "Arrow and distance always shown. Tap to collect."
+            Difficulty.MEDIUM -> "Arrow shows 5 seconds out of every 15. Hold your aim for 3 seconds to collect."
+            Difficulty.HARD -> "No arrow or distance, only hot and cold, plus 3 radar uses. " +
+                "Pieces must be found in order, and each one has a colour lock."
+        },
+    )
     Choices(Mode.entries, mode, { if (it == Mode.COOP) "Co-op" else "Race" }) { mode = it }
     if (mode == Mode.RACE) {
         Text("Time limit")
@@ -84,7 +96,7 @@ fun SetupScreen(model: GameViewModel) = Page {
     )
     if (!model.hasCompass) Text("This phone has no rotation sensor, so the arrow will not work.")
     BigButton("Start hunt", enabled = model.canStart && fix != null && fix.accuracyM <= 25) {
-        model.startHunt(radius, count, mode, minutes)
+        model.startHunt(radius, count, mode, minutes, level)
     }
     if (fix != null && fix.accuracyM > 25) Text("Start unlocks at ±25 m or better.")
     TextButton({ model.screen = Screen.LOBBY }) { Text("Back") }

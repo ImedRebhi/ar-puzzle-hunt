@@ -90,7 +90,7 @@ class HostSession(
 
     private fun collect(playerId: String, pieceId: Int, from: String?): List<Effect> {
         val expired = tick()
-        if (phase != Phase.HUNT || pieces.none { it.id == pieceId } || pieceId in collected) {
+        if (phase != Phase.HUNT || state.targets().none { it.id == pieceId }) {
             // Lost the race or stale: send the truth back to whoever asked.
             return expired + listOfNotNull(from?.let { Effect.Send(scoreUpdate(), it) })
         }

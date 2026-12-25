@@ -64,7 +64,7 @@ fun CameraScreen(model: GameViewModel) {
     val game = model.game
     val fix = model.fix
     val target = fix?.let { f ->
-        game.uncollected.filter { it.id !in model.pendingClaims }
+        game.targets(model.pendingClaims)
             .minByOrNull { Geo.distanceMeters(f.location, it.location) }
     }
     val distance = if (fix != null && target != null) Geo.distanceMeters(fix.location, target.location) else null
@@ -88,7 +88,8 @@ fun CameraScreen(model: GameViewModel) {
     }
     val aimed = turn != null && abs(turn) <= Rules.AIM_TOLERANCE_DEG
     val ready = inRange && canCollect && aimed
-    val collect by rememberUpdatedState { if (ready && target != null) model.collect(target.id) }
+    val level = game.config?.difficulty ?: Difficulty.EASY
+    val collect by rememberUpdatedState { if (level == Difficulty.EASY && ready && target != null) model.collect(target.id) }
 
     var problem by remember { mutableStateOf<String?>(null) }
     val bob by rememberInfiniteTransition(label = "float").animateFloat(
@@ -135,9 +136,9 @@ fun CameraScreen(model: GameViewModel) {
             Modifier.fillMaxWidth().align(Alignment.BottomCenter).safeDrawingPadding().padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (ready) BigButton("Collect") { collect() }
+            if (problem == null && target != null) key(target.id) { CollectControl(level, ready) { model.collect(target.id) } }
             // If the camera fails, the hunt can still be finished.
-            if (problem != null && canCollect && target != null) BigButton("Collect without camera") { model.collect(target.id) }
+            if (problem != null && canCollect && target != null) key(target.id) { CollectControl(level, true) { model.collect(target.id) } }
             FilledTonalButton({ model.screen = Screen.HUD }, Modifier.fillMaxWidth()) { Text("Back to compass") }
         }
     }
